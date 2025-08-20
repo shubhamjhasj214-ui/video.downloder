@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Downloader</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(270deg, #ffb6c1, #ff69b4, #ff1493, #ff69b4);
+      background-size: 800% 800%;
+      animation: gradientAnimation 15s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      color: white;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    @keyframes gradientAnimation {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .template {
+      background-color: #1e90ff;
+      padding: 30px 20px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      transition: transform 0.3s;
+      animation: cardAppear 1s ease forwards;
+    }
+    .template:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+    @keyframes cardAppear { 0% {opacity:0; transform:translateY(50px);} 100% {opacity:1; transform:translateY(0);} }
+    .template h1 {
+      margin-bottom: 15px;
+      font-size: 2em;
+      color: #fff;
+      text-shadow: 1px 1px 5px rgba(0,0,0,0.3);
+      animation: headingSlide 1s ease forwards;
+    }
+    @keyframes headingSlide { 0% {opacity:0; transform:translateY(-50px);} 60% {transform:translateY(10px);} 80% {transform:translateY(-5px);} 100% {opacity:1; transform:translateY(0);} }
+    .template p {
+      font-size: 1em;
+      color: #fff;
+      margin-bottom: 20px;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+      animation: textFade 1.2s ease forwards;
+    }
+    @keyframes textFade {0% {opacity:0; transform:translateY(20px);} 100% {opacity:1; transform:translateY(0);} }
+    input[type="text"], select {
+      width: 90%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      margin-bottom: 15px;
+      font-size: 1em;
+      transition: all 0.3s;
+    }
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      transform: scale(1.02);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    button {
+      width: 95%;
+      padding: 12px;
+      font-size: 1em;
+      border: none;
+      border-radius: 8px;
+      background-color: #00bfff;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 15px rgba(0,191,255,0.5), 0 0 25px rgba(0,191,255,0.3);
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+      animation: glowPulse 2s infinite;
+    }
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 20px rgba(0,191,255,0.8), 0 0 30px rgba(0,191,255,0.5);
+    }
+    @keyframes glowPulse {0% {box-shadow:0 0 10px rgba(0,191,255,0.5),0 0 20px rgba(0,191,255,0.3);} 50% {box-shadow:0 0 20px rgba(0,191,255,0.8),0 0 30px rgba(0,191,255,0.5);} 100% {box-shadow:0 0 10px rgba(0,191,255,0.5),0 0 20px rgba(0,191,255,0.3);}}
+    button::before, button::after {
+      content:'';
+      position:absolute;
+      width:6px;
+      height:6px;
+      background:#fff;
+      border-radius:50%;
+      top:10%; left:20%;
+      opacity:0;
+      animation:sparkle 2s infinite;
+    }
+    button::after { top:70%; left:80%; animation-delay:1s; }
+    @keyframes sparkle {0%{transform:scale(0);opacity:0;}50%{transform:scale(1.2);opacity:1;}100%{transform:scale(0);opacity:0;}}
+    .progress-container {
+      width: 90%;
+      background-color: rgba(255,255,255,0.3);
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 15px auto 0 auto;
+      display: none;
+    }
+    .progress-bar { width: 0%; height: 15px; background-color: #00ffbf; transition: width 0.2s; }
+    footer { margin-top: 25px; color: #fff; font-size: 0.9em; text-align: center; text-shadow: 1px 1px 3px rgba(0,0,0,0.3); opacity:0; animation:footerFade 2s ease forwards; animation-delay:1s; }
+    @keyframes footerFade {0% {opacity:0; transform:translateY(20px);} 100%{opacity:1; transform:translateY(0);} }
+    @media (max-width:600px){.template{padding:25px 15px;} h1{font-size:1.6em;} p{font-size:0.95em;} input[type="text"], select, button{font-size:0.95em;}}
+  </style>
+</head>
+<body>
+
+  <div class="template">
+    <h1>Video Downloader</h1>
+    <p>Download videos from YouTube or Instagram easily!</p>
+
+    <input type="text" id="videoLink" placeholder="Paste video URL here"><br>
+    <select id="quality">
+      <option value="360p">360p</option>
+      <option value="480p">480p</option>
+      <option value="720p">720p HD</option>
+      <option value="1080p">1080p Full HD</option>
+    </select><br>
+
+    <button onclick="downloadVideo()">Download Video</button>
+
+    <div class="progress-container" id="progressContainer">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <footer>
+    Made by Satyam | All quality of videos can be downloaded
+  </footer>
+
+  <script>
+    async function downloadVideo() {
+      const videoUrl = document.getElementById('videoLink').value;
+      const quality = document.getElementById('quality').value;
+      const progressContainer = document.getElementById('progressContainer');
+      const progressBar = document.getElementById('progressBar');
+
+      if (!videoUrl) {
+        alert('Please enter a video URL!');
+        return;
+      }
+
+      progressContainer.style.display = 'block';
+      progressBar.style.width = '0%';
+
+      let apiUrl;
+      if (videoUrl.includes('youtube.com')) {
+        // Replace with your deployed YouTube API URL
+        apiUrl = `https://your-heroku-app.herokuapp.com/download?url=${encodeURIComponent(videoUrl)}&quality=${quality}`;
+      } else if (videoUrl.includes('instagram.com')) {
+        // Replace with your deployed Instagram API URL
+        apiUrl = `https://your-vercel-app.vercel.app/api?url=${encodeURIComponent(videoUrl)}`;
+      } else {
+        alert('Unsupported video platform');
+        return;
+      }
+
+      try {
+        const response = await fetch(apiUrl);
+        const blob = await response.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `video_${quality}.mp4`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        progressBar.style.width = '100%';
+        alert('Download started!');
+      } catch(err) {
+        console.error(err);
+        alert('Error downloading video');
+      }
+    }
+  </script>
+
+</body>
+</html>
